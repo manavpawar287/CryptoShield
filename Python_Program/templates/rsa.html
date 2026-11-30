@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+
+{% block title %}RSA-2048 & Hybrid Cryptography – CryptoShield{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header Banner -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="cyber-badge badge-info-cyber"><i class="bi bi-key"></i> Asymmetric Cryptography</span>
+                <span class="cyber-badge badge-success-cyber">PKCS#1 OAEP SHA-256</span>
+            </div>
+            <h2 class="text-white fw-bold mb-1">RSA-2048 & Hybrid Engine</h2>
+            <p class="text-muted mb-0">Public-key encryption, secure key exchange, and hybrid AES-GCM envelope encryption.</p>
+        </div>
+        <button onclick="generateRsaKeys('rsaPublicKeyInput', 'rsaPrivateKeyInput', 2048)" class="btn btn-cyber-primary d-none d-md-inline-flex align-items-center gap-2">
+            <i class="bi bi-arrow-repeat"></i> Generate 2048-bit Keypair
+        </button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-tabs nav-tabs-cyber mb-4" id="rsaTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="keypair-tab" data-bs-toggle="tab" data-bs-target="#keypairTab" type="button" role="tab">
+                <i class="bi bi-key-fill me-1"></i> Keypair Generator
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="oaep-tab" data-bs-toggle="tab" data-bs-target="#oaepTab" type="button" role="tab">
+                <i class="bi bi-shield-shaded me-1"></i> RSA-OAEP Encryption & Decryption
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="hybrid-tab" data-bs-toggle="tab" data-bs-target="#hybridTab" type="button" role="tab">
+                <i class="bi bi-layers-fill me-1"></i> Hybrid Cryptography (Large Payloads)
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="rsaTabsContent">
+        <!-- Tab 1: Keypair Generator -->
+        <div class="tab-pane fade show active" id="keypairTab" role="tabpanel">
+            <div class="cyber-card p-4 mb-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h5 class="text-white fw-bold mb-0">RSA-2048 Public & Private Key Generation</h5>
+                    <button onclick="generateRsaKeys('rsaPublicKeyInput', 'rsaPrivateKeyInput', 2048)" class="btn btn-sm btn-cyber-primary">
+                        <i class="bi bi-magic me-1"></i> Generate New Keypair
+                    </button>
+                </div>
+                <p class="text-muted fs-7 mb-4">
+                    RSA generates two mathematically linked keys: a <strong>Public Key</strong> (freely shared with anyone who wants to send you encrypted messages)
+                    and a <strong>Private Key</strong> (kept strictly confidential to decrypt received messages).
+                </p>
+
+                <div class="row g-4">
+                    <!-- Public Key Column -->
+                    <div class="col-lg-6">
+                        <div class="cyber-card p-3">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="cyber-badge badge-info-cyber"><i class="bi bi-globe"></i> Public Key (SubjectPublicKeyInfo)</span>
+                                <div class="d-flex gap-1">
+                                    <button class="btn btn-sm btn-cyber-secondary py-0 px-2 fs-7" onclick="copyToClipboard('rsaPublicKeyInput', 'Public Key copied!')">
+                                        <i class="bi bi-clipboard me-1"></i> Copy
+                                    </button>
+                                    <button class="btn btn-sm btn-cyber-secondary py-0 px-2 fs-7" onclick="downloadTextAsFile('rsaPublicKeyInput', 'public_key.pem')">
+                                        <i class="bi bi-download me-1"></i> PEM
+                                    </button>
+                                </div>
+                            </div>
+                            <textarea id="rsaPublicKeyInput" class="form-control code-field text-info" rows="9" placeholder="Click 'Generate New Keypair' above to create RSA keys..."></textarea>
+                            <div class="mt-2 text-muted fs-7">
+                                Safe to distribute publicly. Used by senders to encrypt messages or verify your digital signatures.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Private Key Column -->
+                    <div class="col-lg-6">
+                        <div class="cyber-card p-3 border-danger border-opacity-50">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="cyber-badge badge-danger-cyber"><i class="bi bi-lock-fill"></i> Private Key (PKCS#8)</span>
+                                <div class="d-flex gap-1">
+                                    <button class="btn btn-sm btn-cyber-secondary py-0 px-2 fs-7" onclick="copyToClipboard('rsaPrivateKeyInput', 'Private Key copied!')">
+                                        <i class="bi bi-clipboard me-1"></i> Copy
+                                    </button>
+                                    <button class="btn btn-sm btn-cyber-secondary py-0 px-2 fs-7" onclick="downloadTextAsFile('rsaPrivateKeyInput', 'private_key.pem')">
+                                        <i class="bi bi-download me-1"></i> PEM
+                                    </button>
+                                </div>
+                            </div>
+                            <textarea id="rsaPrivateKeyInput" class="form-control code-field text-warning" rows="9" placeholder="Click 'Generate New Keypair' above to create RSA keys..."></textarea>
+                            <div class="mt-2 text-danger fs-7">
+                                <i class="bi bi-exclamation-triangle-fill me-1"></i> Strictly confidential! Never share, transmit unencrypted, or commit this key to version control.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: RSA-OAEP Encryption & Decryption -->
+        <div class="tab-pane fade" id="oaepTab" role="tabpanel">
+            <div class="row g-4">
+                <!-- RSA Encrypt Form -->
+                <div class="col-lg-6">
+                    <div class="cyber-card p-4">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-lock-fill text-info"></i> RSA-OAEP Public Key Encryption
+                        </h5>
+                        <form action="{{ url_for('handle_rsa_encrypt') }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <div class="mb-3">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <label class="form-label text-muted fs-7 fw-semibold mb-0">PLAINTEXT MESSAGE</label>
+                                    <span id="rsaByteCounter" class="fs-7 text-muted">0 / 190 bytes (Limit)</span>
+                                </div>
+                                <textarea id="rsaPlaintextInput" name="plaintext" class="form-control code-field" rows="3" placeholder="Enter short message or secret key to encrypt..." required></textarea>
+                                <div class="form-text text-muted fs-7">
+                                    RSA-2048 with OAEP and SHA-256 can encrypt at most <strong>190 bytes</strong>. For larger messages or files, use the Hybrid Cryptography tab.
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label text-muted fs-7 fw-semibold">RECIPIENT PUBLIC KEY (PEM)</label>
+                                <textarea name="public_key_pem" class="form-control code-field" rows="6" placeholder="-----BEGIN PUBLIC KEY-----&#10;...&#10;-----END PUBLIC KEY-----" required></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-cyber-primary w-100 py-2">
+                                <i class="bi bi-shield-lock me-1"></i> Encrypt with RSA-OAEP
+                            </button>
+                        </form>
+
+                        {% if enc_result and enc_result.algorithm == 'RSA-2048-OAEP-SHA256' %}
+                            <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <span class="text-muted fs-7 fw-bold">RSA CIPHERTEXT (BASE64)</span>
+                                    <div class="d-flex gap-1">
+                                        <button class="btn btn-sm btn-cyber-secondary py-0 px-2 fs-7" onclick="copyToClipboard('rsaCiphertextOutput', 'Ciphertext copied!')">
+                                            <i class="bi bi-clipboard me-1"></i> Copy
+                                        </button>
+                                        <button class="btn btn-sm btn-cyber-secondary py-0 px-2 fs-7" onclick="downloadTextAsFile('rsaCiphertextOutput', 'rsa_ciphertext.b64')">
+                                            <i class="bi bi-download me-1"></i> Download
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="rsaCiphertextOutput" class="output-box">{{ enc_result.ciphertext_base64 }}</div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- RSA Decrypt Form -->
+                <div class="col-lg-6">
+                    <div class="cyber-card p-4">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-unlock-fill text-success"></i> RSA-OAEP Private Key Decryption
+                        </h5>
+                        <form action="{{ url_for('handle_rsa_decrypt') }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted fs-7 fw-semibold">CIPHERTEXT (BASE64)</label>
+                                <textarea name="ciphertext" class="form-control code-field" rows="3" placeholder="Paste Base64 encoded RSA ciphertext..." required></textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label text-muted fs-7 fw-semibold">RECIPIENT PRIVATE KEY (PEM)</label>
+                                <textarea name="private_key_pem" class="form-control code-field text-warning" rows="6" placeholder="-----BEGIN PRIVATE KEY-----&#10;...&#10;-----END PRIVATE KEY-----" required></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-cyber-success w-100 py-2">
+                                <i class="bi bi-unlock me-1"></i> Decrypt with Private Key
+                            </button>
+                        </form>
+
+                        {% if dec_result and dec_result.status == 'success' and dec_result.key_size_bits %}
+                            <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <span class="text-muted fs-7 fw-bold">DECRYPTED ORIGINAL PLAINTEXT</span>
+                                    <button class="btn btn-sm btn-cyber-secondary py-0 px-2 fs-7" onclick="copyToClipboard('rsaDecryptedOutput', 'Plaintext copied!')">
+                                        <i class="bi bi-clipboard me-1"></i> Copy
+                                    </button>
+                                </div>
+                                <div id="rsaDecryptedOutput" class="output-box text-white" style="font-size: 1rem;">
+                                    {{ dec_result.plaintext }}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Hybrid Cryptography -->
+        <div class="tab-pane fade" id="hybridTab" role="tabpanel">
+            <div class="cyber-card p-4">
+                <div class="row g-4 align-items-center mb-4">
+                    <div class="col-lg-7">
+                        <h4 class="text-white fw-bold mb-2">Why Hybrid Cryptography?</h4>
+                        <p class="text-muted fs-7" style="line-height: 1.7;">
+                            Pure asymmetric encryption (like RSA) is computationally intensive and mathematically constrained by key modulus size.
+                            For an RSA-2048 key with OAEP-SHA256, the maximum encryptable payload is only <strong>190 bytes</strong>!
+                            Attempting to encrypt large files directly with RSA is computationally prohibitive and architecturally incorrect.
+                        </p>
+                        <p class="text-muted fs-7" style="line-height: 1.7;">
+                            <strong>The Solution: Hybrid Cryptography</strong> (used in TLS/HTTPS, PGP, and Signal).
+                            The system generates a fast, one-time random <strong>AES-256-GCM session key</strong> to encrypt the large message or file,
+                            and then encrypts only that 32-byte AES key with the recipient's <strong>RSA-2048 Public Key</strong>.
+                        </p>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="diagram-box p-3 text-center">
+                            <span class="text-info fw-bold fs-7 text-uppercase tracking-wider">Hybrid Architecture</span>
+                            <div class="d-flex flex-column gap-2 align-items-center mt-3">
+                                <div class="diagram-node w-100 fs-7">Large Plaintext / File</div>
+                                <i class="bi bi-arrow-down text-info"></i>
+                                <div class="diagram-node active-node w-100 fs-7 text-info">Encrypt with Ephemeral AES-256-GCM Key</div>
+                                <i class="bi bi-arrow-down text-warning"></i>
+                                <div class="diagram-node w-100 fs-7 text-warning border-warning">Encrypt AES Key with RSA-2048-OAEP</div>
+                                <i class="bi bi-arrow-down text-success"></i>
+                                <div class="diagram-node w-100 fs-7 text-success border-success">Digital Envelope [Encrypted Key + Ciphertext]</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Hybrid Encryption Studio -->
+                <div class="row g-4 pt-3 border-top border-secondary border-opacity-25">
+                    <div class="col-lg-6">
+                        <div class="cyber-card p-3">
+                            <h6 class="text-white fw-bold mb-3">Hybrid Encryption (Envelope Creation)</h6>
+                            <div class="mb-3">
+                                <label class="form-label text-muted fs-7 fw-semibold">ARBITRARY LENGTH TEXT</label>
+                                <textarea id="hybridPlaintext" class="form-control code-field" rows="4" placeholder="Enter long text of any size..."></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted fs-7 fw-semibold">RECIPIENT RSA PUBLIC KEY (PEM)</label>
+                                <textarea id="hybridPublicKey" class="form-control code-field" rows="4" placeholder="Paste RSA Public Key PEM..."></textarea>
+                            </div>
+                            <button type="button" onclick="executeHybridEncrypt()" class="btn btn-cyber-primary w-100">
+                                <i class="bi bi-layers me-1"></i> Create Hybrid Encrypted Envelope
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="cyber-card p-3">
+                            <h6 class="text-white fw-bold mb-3">Hybrid Decryption (Envelope Opening)</h6>
+                            <div class="mb-3">
+                                <label class="form-label text-muted fs-7 fw-semibold">HYBRID ENVELOPE (BASE64)</label>
+                                <textarea id="hybridEnvelopeInput" class="form-control code-field" rows="4" placeholder="Paste Hybrid envelope Base64 string..."></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted fs-7 fw-semibold">RECIPIENT RSA PRIVATE KEY (PEM)</label>
+                                <textarea id="hybridPrivateKey" class="form-control code-field text-warning" rows="4" placeholder="Paste RSA Private Key PEM..."></textarea>
+                            </div>
+                            <button type="button" onclick="executeHybridDecrypt()" class="btn btn-cyber-success w-100">
+                                <i class="bi bi-unlock me-1"></i> Decrypt Hybrid Envelope
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hybrid Results Modal or Display Box -->
+                <div id="hybridResultContainer" class="mt-4 d-none">
+                    <div class="cyber-card p-3 border-info">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="text-info fw-bold" id="hybridResultTitle">Hybrid Result</span>
+                            <button class="btn btn-sm btn-cyber-secondary py-0 px-2 fs-7" onclick="copyToClipboard('hybridResultOutput')">
+                                <i class="bi bi-clipboard me-1"></i> Copy
+                            </button>
+                        </div>
+                        <div id="hybridResultOutput" class="output-box text-white"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function executeHybridEncrypt() {
+    const text = document.getElementById('hybridPlaintext').value;
+    const pubKey = document.getElementById('hybridPublicKey').value;
+    if (!text || !pubKey) {
+        showToast('Both plaintext and public key are required.', 'warning');
+        return;
+    }
+
+    try {
+        const res = await fetch('/rsa/hybrid-encrypt', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
+            body: JSON.stringify({ plaintext: text, public_key_pem: pubKey })
+        });
+        const data = await res.json();
+        if (data.success && data.result) {
+            document.getElementById('hybridEnvelopeInput').value = data.result.envelope_b64;
+            document.getElementById('hybridResultTitle').innerText = 'Hybrid Envelope (Base64)';
+            document.getElementById('hybridResultOutput').innerText = data.result.envelope_b64;
+            document.getElementById('hybridResultContainer').classList.remove('d-none');
+            showToast('Hybrid envelope successfully created!', 'success');
+        } else {
+            showToast('Hybrid encryption error: ' + (data.error || 'Failed'), 'danger');
+        }
+    } catch (e) {
+        showToast('Network error: ' + e, 'danger');
+    }
+}
+
+async function executeHybridDecrypt() {
+    const env = document.getElementById('hybridEnvelopeInput').value;
+    const privKey = document.getElementById('hybridPrivateKey').value;
+    if (!env || !privKey) {
+        showToast('Both hybrid envelope and private key are required.', 'warning');
+        return;
+    }
+
+    try {
+        const res = await fetch('/rsa/hybrid-decrypt', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
+            body: JSON.stringify({ envelope_b64: env, private_key_pem: privKey })
+        });
+        const data = await res.json();
+        if (data.success && data.result) {
+            document.getElementById('hybridResultTitle').innerText = 'Decrypted Plaintext';
+            document.getElementById('hybridResultOutput').innerText = data.result.plaintext;
+            document.getElementById('hybridResultContainer').classList.remove('d-none');
+            showToast('Hybrid envelope decrypted successfully!', 'success');
+        } else {
+            showToast('Hybrid decryption error: ' + (data.error || 'Failed'), 'danger');
+        }
+    } catch (e) {
+        showToast('Network error: ' + e, 'danger');
+    }
+}
+</script>
+{% endblock %}

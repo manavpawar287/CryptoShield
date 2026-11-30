@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard – CryptoShield Toolkit{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Welcome Hero Banner -->
+    <div class="cyber-card p-4 mb-4" style="background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.12) 0%, rgba(13, 21, 39, 0.95) 70%);">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="cyber-badge badge-info-cyber">
+                        <i class="bi bi-shield-shaded"></i> Cryptographic Operations Center
+                    </span>
+                    <span class="text-muted fs-7">Version 2.0 Academic Edition</span>
+                </div>
+                <h1 class="h2 text-white fw-bold mb-2">Welcome to CryptoShield</h1>
+                <p class="text-muted mb-3" style="max-width: 720px; line-height: 1.6;">
+                    CryptoShield is an educational cybersecurity suite implementing industry-standard cryptographic algorithms:
+                    <strong>AES-256-GCM</strong> (authenticated symmetric encryption), <strong>RSA-2048-OAEP</strong> (public-key asymmetric cryptography),
+                    <strong>SHA-256 / SHA-512</strong> (one-way cryptographic hashing), and <strong>HMAC-SHA256</strong> (message integrity & authenticity).
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('aes_page') }}" class="btn btn-cyber-primary btn-sm">
+                        <i class="bi bi-play-circle me-1"></i> Launch AES Studio
+                    </a>
+                    <a href="{{ url_for('rsa_page') }}" class="btn btn-cyber-secondary btn-sm">
+                        <i class="bi bi-key me-1"></i> RSA Keypair Studio
+                    </a>
+                    <a href="{{ url_for('education_page') }}" class="btn btn-cyber-secondary btn-sm">
+                        <i class="bi bi-book me-1"></i> Interactive Theory Guide
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center d-none d-lg-block">
+                <i class="bi bi-shield-lock text-info" style="font-size: 6rem; opacity: 0.85; filter: drop-shadow(0 0 25px rgba(56, 189, 248, 0.4));"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Statistics Metric Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="stat-label">Total Encryptions</div>
+                        <div class="stat-value text-info">{{ stats.total_encryptions }}</div>
+                    </div>
+                    <i class="bi bi-shield-lock-fill stat-icon text-info"></i>
+                </div>
+                <div class="mt-2 text-muted fs-7">AES-256-GCM & RSA-OAEP</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="stat-label">Total Decryptions</div>
+                        <div class="stat-value text-success">{{ stats.total_decryptions }}</div>
+                    </div>
+                    <i class="bi bi-unlock-fill stat-icon text-success"></i>
+                </div>
+                <div class="mt-2 text-muted fs-7">AEAD Integrity Verified</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="stat-label">Hash Operations</div>
+                        <div class="stat-value text-warning">{{ stats.total_hashes }}</div>
+                    </div>
+                    <i class="bi bi-hash stat-icon text-warning"></i>
+                </div>
+                <div class="mt-2 text-muted fs-7">SHA-256 & SHA-512 Digests</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="stat-label">HMAC & Key Vault</div>
+                        <div class="stat-value text-purple" style="color: #c084fc;">{{ stats.total_hmac + stats.total_key_gens }}</div>
+                    </div>
+                    <i class="bi bi-fingerprint stat-icon" style="color: #c084fc;"></i>
+                </div>
+                <div class="mt-2 text-muted fs-7">Authentication & Keys</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cryptographic Quick Access Grid -->
+    <h4 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+        <i class="bi bi-grid-fill text-info"></i> Available Cryptographic Engines
+    </h4>
+
+    <div class="row g-3 mb-4">
+        {% for alg in algorithms %}
+        <div class="col-md-6 col-lg-4">
+            <div class="cyber-card h-100 p-3 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="cyber-badge badge-info-cyber">{{ alg.category }}</span>
+                    <span class="cyber-badge badge-success-cyber">{{ alg.status }}</span>
+                </div>
+                <div class="d-flex align-items-center gap-2 my-2">
+                    <i class="bi {{ alg.icon }} text-info fs-4"></i>
+                    <h5 class="text-white mb-0 fw-bold">{{ alg.name }}</h5>
+                </div>
+                <p class="text-muted fs-7 mb-3 flex-grow-1">
+                    {% if alg.name == 'AES-256-GCM' %}
+                        Authenticated symmetric block cipher encrypting data with a 256-bit key and unique 96-bit nonce.
+                    {% elif alg.name == 'RSA-2048-OAEP' %}
+                        Asymmetric public-key system using 2048-bit modulus and OAEP padding with SHA-256.
+                    {% elif alg.name == 'SHA-256' %}
+                        Cryptographic hash yielding 256-bit fixed output. Essential for integrity verification.
+                    {% elif alg.name == 'SHA-512' %}
+                        Ultra-secure 512-bit digest offering immense collision resistance for critical systems.
+                    {% elif alg.name == 'HMAC-SHA256' %}
+                        Keyed hash mechanism verifying both origin authenticity and data integrity.
+                    {% else %}
+                        Combines speed of AES-GCM with convenience of RSA-OAEP for encrypting files and big payloads.
+                    {% endif %}
+                </p>
+                <div>
+                    {% if alg.name == 'AES-256-GCM' %}
+                        <a href="{{ url_for('aes_page') }}" class="btn btn-sm btn-cyber-primary w-100">Open AES Studio</a>
+                    {% elif alg.name == 'RSA-2048-OAEP' or alg.name == 'Hybrid Cryptography' %}
+                        <a href="{{ url_for('rsa_page') }}" class="btn btn-sm btn-cyber-primary w-100">Open RSA Studio</a>
+                    {% elif 'SHA' in alg.name %}
+                        <a href="{{ url_for('hashing_page') }}" class="btn btn-sm btn-cyber-primary w-100">Open Hashing Studio</a>
+                    {% else %}
+                        <a href="{{ url_for('hmac_page') }}" class="btn btn-sm btn-cyber-primary w-100">Open HMAC Studio</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Educational Callout & Recent Operations -->
+    <div class="row g-4">
+        <!-- Educational Insight Column -->
+        <div class="col-lg-6">
+            <div class="cyber-card h-100">
+                <div class="cyber-card-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-lightbulb-fill text-warning"></i>
+                        <span class="text-white fw-bold">Why Cryptography Matters</span>
+                    </div>
+                    <a href="{{ url_for('education_page') }}" class="text-info fs-7 text-decoration-none">Full Guide &rarr;</a>
+                </div>
+                <div class="cyber-card-body">
+                    <p class="text-muted fs-7 mb-3">
+                        Cryptography is the mathematical foundation of modern cybersecurity, protecting confidentiality, integrity, authenticity, and non-repudiation:
+                    </p>
+                    <ul class="list-unstyled d-flex flex-column gap-2 mb-3 fs-7 text-muted">
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-info mt-1"></i>
+                            <div><strong>Confidentiality:</strong> Only authorized parties holding the key can read the plaintext (AES-GCM, RSA).</div>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                            <div><strong>Integrity:</strong> Detection of unauthorized modifications or corruption (GCM Tag, SHA, HMAC).</div>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-warning mt-1"></i>
+                            <div><strong>Authenticity:</strong> Confirmation of sender identity through secret-key proof (HMAC, Digital Signatures).</div>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-danger mt-1"></i>
+                            <div><strong>One-Way Property:</strong> SHA hashing produces a unique fingerprint that can never be reversed into plaintext.</div>
+                        </li>
+                    </ul>
+                    <div class="p-2 rounded bg-dark border border-secondary border-opacity-25 fs-7 text-subtle">
+                        <i class="bi bi-info-circle me-1 text-info"></i>
+                        <strong>Did you know?</strong> Never use deprecated primitives like MD5, SHA-1, DES, or ECB mode in modern cybersecurity.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity Feed Column -->
+        <div class="col-lg-6">
+            <div class="cyber-card h-100">
+                <div class="cyber-card-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-clock-history text-info"></i>
+                        <span class="text-white fw-bold">Recent Cryptographic Operations</span>
+                    </div>
+                    <a href="{{ url_for('history_page') }}" class="text-info fs-7 text-decoration-none">View All History &rarr;</a>
+                </div>
+                <div class="cyber-card-body p-0">
+                    {% if recent_activity %}
+                        <div class="table-responsive">
+                            <table class="table table-cyber mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Operation</th>
+                                        <th>Algorithm</th>
+                                        <th>Status</th>
+                                        <th>Timestamp</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in recent_activity %}
+                                    <tr>
+                                        <td class="fw-semibold">{{ row.operation_type }}</td>
+                                        <td><span class="badge bg-secondary bg-opacity-25 text-info">{{ row.algorithm }}</span></td>
+                                        <td>
+                                            {% if row.status == 'SUCCESS' %}
+                                                <span class="cyber-badge badge-success-cyber"><i class="bi bi-check2"></i> Success</span>
+                                            {% else %}
+                                                <span class="cyber-badge badge-danger-cyber"><i class="bi bi-x"></i> Failed</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-muted fs-7">{{ row.timestamp }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="bi bi-journal-x fs-1 opacity-50 mb-2 d-block"></i>
+                            <div>No operations logged yet. Perform an encryption, hash, or key generation to see live records here!</div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Activity Audit Log – CryptoShield{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header Banner -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="cyber-badge badge-info-cyber"><i class="bi bi-clock-history"></i> SQLite Audit Log</span>
+                <span class="cyber-badge badge-success-cyber">Parameterized Queries</span>
+            </div>
+            <h2 class="text-white fw-bold mb-1">Activity Audit Log</h2>
+            <p class="text-muted mb-0">Record of cryptographic operations. Strictly excludes keys, passwords, and sensitive plaintext.</p>
+        </div>
+
+        <form action="{{ url_for('handle_clear_history') }}" method="POST" onsubmit="return confirm('Are you sure you want to clear all operation history logs?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-cyber-danger btn-sm">
+                <i class="bi bi-trash3 me-1"></i> Clear Activity History
+            </button>
+        </form>
+    </div>
+
+    <!-- Filter Pills -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a href="{{ url_for('history_page', filter='all') }}" class="btn btn-sm {% if current_filter == 'all' or not current_filter %}btn-cyber-primary{% else %}btn-cyber-secondary{% endif %}">
+            All Operations ({{ stats.total_operations }})
+        </a>
+        <a href="{{ url_for('history_page', filter='Encryption') }}" class="btn btn-sm {% if current_filter == 'Encryption' %}btn-cyber-primary{% else %}btn-cyber-secondary{% endif %}">
+            Encryptions ({{ stats.total_encryptions }})
+        </a>
+        <a href="{{ url_for('history_page', filter='Decryption') }}" class="btn btn-sm {% if current_filter == 'Decryption' %}btn-cyber-primary{% else %}btn-cyber-secondary{% endif %}">
+            Decryptions ({{ stats.total_decryptions }})
+        </a>
+        <a href="{{ url_for('history_page', filter='Hashing') }}" class="btn btn-sm {% if current_filter == 'Hashing' %}btn-cyber-primary{% else %}btn-cyber-secondary{% endif %}">
+            Hashes ({{ stats.total_hashes }})
+        </a>
+        <a href="{{ url_for('history_page', filter='HMAC Generation') }}" class="btn btn-sm {% if current_filter == 'HMAC Generation' %}btn-cyber-primary{% else %}btn-cyber-secondary{% endif %}">
+            HMAC Operations ({{ stats.total_hmac }})
+        </a>
+        <a href="{{ url_for('history_page', filter='Key Generation') }}" class="btn btn-sm {% if current_filter == 'Key Generation' %}btn-cyber-primary{% else %}btn-cyber-secondary{% endif %}">
+            Key Generations ({{ stats.total_key_gens }})
+        </a>
+    </div>
+
+    <!-- Audit Log Table Card -->
+    <div class="cyber-card p-0">
+        {% if records %}
+            <div class="table-responsive">
+                <table class="table table-cyber mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 70px;">ID</th>
+                            <th style="width: 170px;">Timestamp</th>
+                            <th style="width: 150px;">Operation</th>
+                            <th style="width: 170px;">Algorithm</th>
+                            <th style="width: 110px;">Status</th>
+                            <th>Sanitized Metadata / Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in records %}
+                        <tr>
+                            <td class="text-muted fs-7">#{{ row.id }}</td>
+                            <td class="text-muted fs-7">{{ row.timestamp }}</td>
+                            <td class="fw-semibold text-white">{{ row.operation_type }}</td>
+                            <td><span class="badge bg-secondary bg-opacity-25 text-info">{{ row.algorithm }}</span></td>
+                            <td>
+                                {% if row.status == 'SUCCESS' %}
+                                    <span class="cyber-badge badge-success-cyber"><i class="bi bi-check2"></i> Success</span>
+                                {% else %}
+                                    <span class="cyber-badge badge-danger-cyber"><i class="bi bi-x"></i> Failed</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted fs-7">{{ row.details }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-clock-history fs-1 opacity-50 mb-3 d-block"></i>
+                <h5 class="text-light">No Operations Recorded</h5>
+                <p class="mb-0 fs-7">No cryptographic operations matching this filter have been executed yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

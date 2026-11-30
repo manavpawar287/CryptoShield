@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}AES-256-GCM Encryption & Decryption – CryptoShield{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header Banner -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="cyber-badge badge-info-cyber"><i class="bi bi-shield-lock"></i> Symmetric Cryptography</span>
+                <span class="cyber-badge badge-success-cyber">NIST SP 800-38D</span>
+            </div>
+            <h2 class="text-white fw-bold mb-1">AES-256-GCM Engine</h2>
+            <p class="text-muted mb-0">Galois/Counter Mode (GCM) Authenticated Encryption with Associated Data (AEAD).</p>
+        </div>
+        <button onclick="generateAesKey('aesKeyInputEncrypt')" class="btn btn-cyber-primary d-none d-md-inline-flex align-items-center gap-2">
+            <i class="bi bi-magic"></i> Generate 256-bit Key
+        </button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-tabs nav-tabs-cyber mb-4" id="aesTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {% if active_tab != 'decrypt' %}active{% endif %}" id="encrypt-tab" data-bs-toggle="tab" data-bs-target="#encryptTab" type="button" role="tab">
+                <i class="bi bi-lock me-1"></i> Encrypt Plaintext
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {% if active_tab == 'decrypt' %}active{% endif %}" id="decrypt-tab" data-bs-toggle="tab" data-bs-target="#decryptTab" type="button" role="tab">
+                <i class="bi bi-unlock me-1"></i> Decrypt Ciphertext
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="arch-tab" data-bs-toggle="tab" data-bs-target="#archTab" type="button" role="tab">
+                <i class="bi bi-diagram-3 me-1"></i> How AES-GCM Works
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="aesTabsContent">
+        <!-- Tab 1: Encrypt Plaintext -->
+        <div class="tab-pane fade {% if active_tab != 'decrypt' %}show active{% endif %}" id="encryptTab" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="cyber-card p-4">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-input-cursor-text text-info"></i> Encryption Input
+                        </h5>
+                        <form action="{{ url_for('handle_aes_encrypt') }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted fs-7 fw-semibold">PLAINTEXT MESSAGE</label>
+                                <textarea name="plaintext" class="form-control code-field" rows="4" placeholder="Enter confidential message to encrypt..." required></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <label class="form-label text-muted fs-7 fw-semibold mb-0">AES-256 SECRET KEY (HEX / BASE64)</label>
+                                    <button type="button" onclick="generateAesKey('aesKeyInputEncrypt')" class="btn btn-link text-info p-0 fs-7 text-decoration-none">
+                                        <i class="bi bi-arrow-repeat"></i> Random Key
+                                    </button>
+                                </div>
+                                <div class="input-group">
+                                    <input type="text" id="aesKeyInputEncrypt" name="key" class="form-control code-field" placeholder="64-char Hex or 44-char Base64 key (leave blank to auto-generate)">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('aesKeyInputEncrypt', 'AES Key copied!')">
+                                        <i class="bi bi-clipboard"></i>
+                                    </button>
+                                </div>
+                                <div class="form-text text-muted fs-7">If left empty, a secure 256-bit random key will be generated automatically.</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label text-muted fs-7 fw-semibold">ASSOCIATED DATA (OPTIONAL AAD)</label>
+                                <input type="text" name="associated_data" class="form-control code-field" placeholder="e.g. user_id=42, packet_id=1001 (authenticated but unencrypted)">
+                                <div class="form-text text-muted fs-7">Associated data is verified for integrity alongside ciphertext, preventing spoofing.</div>
+                            </div>
+
+                            <button type="submit" class="btn btn-cyber-primary w-100 py-2">
+                                <i class="bi bi-shield-lock me-1"></i> Encrypt with AES-256-GCM
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="cyber-card p-4 h-100 d-flex flex-column">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-file-earmark-binary text-info"></i> Encryption Results
+                        </h5>
+
+                        {% if enc_result %}
+                            <div class="d-flex flex-column gap-3 flex-grow-1">
+                                <!-- Combined Base64 Output -->
+                                <div>
+                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                        <span class="text-muted fs-7 fw-bold">COMBINED PAYLOAD (BASE64) [NONCE + TAG + CIPHERTEXT]</span>
+                                        <div class="d-flex gap-1">
+                                            <button class="btn btn-sm btn-cyber-secondary py-0 px-2 fs-7" onclick="copyToClipboard('combinedB64Output', 'Combined payload copied!')">
+                                                <i class="bi bi-clipboard me-1"></i> Copy
+                                            </button>
+                                            <button class="btn btn-sm btn-cyber-secondary py-0 px-2 fs-7" onclick="downloadTextAsFile('combinedB64Output', 'encrypted_payload.b64')">
+                                                <i class="bi bi-download me-1"></i> Download
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="combinedB64Output" class="output-box">{{ enc_result.combined_base64 }}</div>
+                                </div>
+
+                                <!-- Key Hex -->
+                                <div>
+                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                        <span class="text-muted fs-7 fw-bold">AES-256 KEY (HEX)</span>
+                                        <div class="d-flex gap-1">
+                                            <button class="btn btn-sm btn-cyber-secondary py-0 px-2 fs-7" onclick="copyToClipboard('keyHexOutput', 'Key copied!')">
+                                                <i class="bi bi-clipboard me-1"></i> Copy
+                                            </button>
+                                            <button class="btn btn-sm btn-cyber-secondary py-0 px-2 fs-7" onclick="downloadTextAsFile('keyHexOutput', 'aes_256.key')">
+                                                <i class="bi bi-download me-1"></i> Key File
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="keyHexOutput" class="output-box py-2" style="max-height: 80px;">{{ enc_result.key_hex }}</div>
+                                </div>
+
+                                <!-- Nonce & Tag Breakdown -->
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <span class="text-muted fs-7 fw-bold d-block mb-1">NONCE (96-BIT HEX)</span>
+                                        <div class="output-box py-2" style="max-height: 70px;">{{ enc_result.nonce_hex }}</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="text-muted fs-7 fw-bold d-block mb-1">GCM TAG (128-BIT HEX)</span>
+                                        <div class="output-box py-2 text-success" style="max-height: 70px;">{{ enc_result.tag_hex }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="mt-auto pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-between text-muted fs-7">
+                                    <span>Plaintext: {{ enc_result.plaintext_length }} B</span>
+                                    <span>Ciphertext: {{ enc_result.ciphertext_length }} B</span>
+                                    <span class="text-info">Nonce strictly unique</span>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="text-center my-auto py-5 text-muted">
+                                <i class="bi bi-shield-shaded fs-1 opacity-50 mb-3 d-block"></i>
+                                <p class="mb-0">Enter a message and click <strong>Encrypt with AES-256-GCM</strong> to view the generated ciphertext, nonce, and authentication tag.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Decrypt Ciphertext -->
+        <div class="tab-pane fade {% if active_tab == 'decrypt' %}show active{% endif %}" id="decryptTab" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="cyber-card p-4">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-unlock text-success"></i> Decryption Input
+                        </h5>
+                        <form action="{{ url_for('handle_aes_decrypt') }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <div class="mb-3">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <label class="form-label text-muted fs-7 fw-semibold mb-0">ENCRYPTED CIPHERTEXT (BASE64)</label>
+                                    <button type="button" onclick="tamperCiphertext('aesDecryptCiphertext')" class="btn btn-outline-danger btn-sm py-0 px-2 fs-7" title="Flip 1 character to observe GCM tag verification failure">
+                                        <i class="bi bi-bug me-1"></i> Simulate Tampering
+                                    </button>
+                                </div>
+                                <textarea id="aesDecryptCiphertext" name="ciphertext" class="form-control code-field" rows="4" placeholder="Paste Base64 ciphertext (or combined payload)..." required>{% if enc_result %}{{ enc_result.combined_base64 }}{% endif %}</textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted fs-7 fw-semibold">AES-256 KEY (HEX OR BASE64)</label>
+                                <input type="text" name="key" class="form-control code-field" placeholder="Paste 64-char Hex key..." value="{% if enc_result %}{{ enc_result.key_hex }}{% endif %}" required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label text-muted fs-7 fw-semibold">ASSOCIATED DATA (AAD, IF USED)</label>
+                                <input type="text" name="associated_data" class="form-control code-field" placeholder="Must match encryption AAD exactly" value="{% if enc_result %}{{ enc_result.associated_data }}{% endif %}">
+                            </div>
+
+                            <button type="submit" class="btn btn-cyber-success w-100 py-2">
+                                <i class="bi bi-unlock me-1"></i> Decrypt & Verify Integrity
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="cyber-card p-4 h-100 d-flex flex-column">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-check2-circle text-success"></i> Decryption Result
+                        </h5>
+
+                        {% if dec_result %}
+                            <div class="d-flex flex-column gap-3 flex-grow-1">
+                                <div class="alert alert-success bg-opacity-25 border-success mb-2 d-flex align-items-center gap-2">
+                                    <i class="bi bi-shield-check fs-4 text-success"></i>
+                                    <div>
+                                        <div class="fw-bold">Authentication Tag Verified!</div>
+                                        <div class="fs-7 text-muted">Ciphertext integrity verified. Data has not been tampered with.</div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                        <span class="text-muted fs-7 fw-bold">RECOVERED ORIGINAL PLAINTEXT</span>
+                                        <button class="btn btn-sm btn-cyber-secondary py-0 px-2 fs-7" onclick="copyToClipboard('decryptedPlaintextOutput', 'Plaintext copied!')">
+                                            <i class="bi bi-clipboard me-1"></i> Copy
+                                        </button>
+                                    </div>
+                                    <div id="decryptedPlaintextOutput" class="output-box text-white" style="font-size: 1rem; min-height: 120px;">
+                                        {{ dec_result.plaintext }}
+                                    </div>
+                                </div>
+
+                                <div class="row g-2 mt-auto">
+                                    <div class="col-6">
+                                        <span class="text-muted fs-7 fw-bold d-block mb-1">VERIFIED NONCE</span>
+                                        <div class="output-box py-2" style="max-height: 65px;">{{ dec_result.nonce_hex }}</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="text-muted fs-7 fw-bold d-block mb-1">VERIFIED TAG</span>
+                                        <div class="output-box py-2 text-success" style="max-height: 65px;">{{ dec_result.tag_hex }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="text-center my-auto py-5 text-muted">
+                                <i class="bi bi-unlock fs-1 opacity-50 mb-3 d-block"></i>
+                                <p class="mb-0">Supply the ciphertext payload and AES-256 key to decrypt and verify the authentication tag.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: AEAD Architecture Guide -->
+        <div class="tab-pane fade" id="archTab" role="tabpanel">
+            <div class="cyber-card p-4">
+                <h4 class="text-white fw-bold mb-3">Understanding AES-256-GCM Authenticated Encryption</h4>
+                <div class="row g-4 align-items-center mb-4">
+                    <div class="col-lg-7">
+                        <p class="text-muted" style="line-height: 1.7;">
+                            <strong>Galois/Counter Mode (GCM)</strong> is a mode of operation for symmetric key cryptographic block ciphers.
+                            Unlike legacy modes such as CBC or the insecure ECB, GCM combines the <strong>Counter (CTR)</strong> mode for confidentiality
+                            with the <strong>Galois field authentication tag</strong> for integrity.
+                        </p>
+                        <h6 class="text-info fw-bold mb-2">Key Properties of AES-256-GCM:</h6>
+                        <ul class="text-muted fs-7 d-flex flex-column gap-2 mb-3">
+                            <li><strong>256-bit Key:</strong> Provides maximum security against brute-force attacks and quantum threats (Grover's algorithm reduction to 128-bit quantum security).</li>
+                            <li><strong>96-bit Nonce (Number used ONCE):</strong> Ensures that identical plaintexts encrypted with the same key produce completely different ciphertexts. <em>Nonce reuse destroys GCM security!</em></li>
+                            <li><strong>128-bit Authentication Tag:</strong> A mathematical MAC computed over the ciphertext and optional Associated Data. If even 1 bit of ciphertext is flipped, tag verification fails and decryption rejects the entire payload.</li>
+                            <li><strong>Associated Authenticated Data (AAD):</strong> Plaintext headers (like packet IDs or usernames) that are verified for authenticity without being encrypted.</li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="diagram-box p-3 text-center">
+                            <div class="text-info fw-bold mb-3 fs-7 text-uppercase tracking-wider">AES-GCM Encryption Architecture</div>
+                            <div class="d-flex flex-column gap-2 align-items-center">
+                                <div class="diagram-node w-75">Plaintext + Secret Key + Nonce</div>
+                                <i class="bi bi-arrow-down text-info fs-5"></i>
+                                <div class="diagram-node active-node w-75 text-info">AES-256 Block Cipher (CTR Mode)</div>
+                                <i class="bi bi-arrow-down text-info fs-5"></i>
+                                <div class="diagram-node w-75">Ciphertext Payload</div>
+                                <i class="bi bi-arrow-down text-success fs-5"></i>
+                                <div class="diagram-node w-75 text-success border-success">GHASH Tag Calculation (128-bit Tag)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

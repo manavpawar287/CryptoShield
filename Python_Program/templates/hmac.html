@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}HMAC Authentication – CryptoShield{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header Banner -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="cyber-badge badge-info-cyber"><i class="bi bi-fingerprint"></i> Data Authentication</span>
+                <span class="cyber-badge badge-success-cyber">RFC 2104 Compliant</span>
+            </div>
+            <h2 class="text-white fw-bold mb-1">HMAC-SHA256 Authentication Engine</h2>
+            <p class="text-muted mb-0">Keyed-Hash Message Authentication Code ensuring data integrity and authenticity via constant-time verification.</p>
+        </div>
+        <button onclick="generateHmacKey('hmacSecretKeyInput')" class="btn btn-cyber-primary d-none d-md-inline-flex align-items-center gap-2">
+            <i class="bi bi-magic"></i> Generate Secret Key
+        </button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-tabs nav-tabs-cyber mb-4" id="hmacTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="gen-tab" data-bs-toggle="tab" data-bs-target="#genTab" type="button" role="tab">
+                <i class="bi bi-pencil-square me-1"></i> Generate HMAC Digest
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="verify-tab" data-bs-toggle="tab" data-bs-target="#verifyTab" type="button" role="tab">
+                <i class="bi bi-shield-check me-1"></i> Verify Message Authenticity
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="theory-tab" data-bs-toggle="tab" data-bs-target="#theoryTab" type="button" role="tab">
+                <i class="bi bi-diagram-2 me-1"></i> How HMAC Prevents Tampering
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="hmacTabsContent">
+        <!-- Tab 1: Generate HMAC -->
+        <div class="tab-pane fade show active" id="genTab" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="cyber-card p-4">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-input-cursor-text text-info"></i> Message & Shared Secret
+                        </h5>
+                        <form action="{{ url_for('handle_hmac_generate') }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted fs-7 fw-semibold">SELECT HASH ALGORITHM</label>
+                                <select name="algorithm" class="form-select">
+                                    <option value="sha256" selected>HMAC-SHA256 (Standard)</option>
+                                    <option value="sha512">HMAC-SHA512 (Extended)</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted fs-7 fw-semibold">MESSAGE TEXT</label>
+                                <textarea name="message" class="form-control code-field" rows="4" placeholder="Enter message to authenticate..." required></textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <label class="form-label text-muted fs-7 fw-semibold mb-0">SHARED SECRET KEY</label>
+                                    <button type="button" onclick="generateHmacKey('hmacSecretKeyInput')" class="btn btn-link text-info p-0 fs-7 text-decoration-none">
+                                        <i class="bi bi-arrow-repeat"></i> Random Key
+                                    </button>
+                                </div>
+                                <div class="input-group">
+                                    <input type="text" id="hmacSecretKeyInput" name="secret_key" class="form-control code-field" placeholder="Enter or generate secret key..." required>
+                                    <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('hmacSecretKeyInput', 'Secret Key copied!')">
+                                        <i class="bi bi-clipboard"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-cyber-primary w-100 py-2">
+                                <i class="bi bi-fingerprint me-1"></i> Calculate HMAC Digest
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="cyber-card p-4 h-100 d-flex flex-column">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-check2-circle text-info"></i> Generated HMAC Digest
+                        </h5>
+
+                        {% if hmac_result %}
+                            <div class="d-flex flex-column gap-3 flex-grow-1">
+                                <div>
+                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                        <span class="text-muted fs-7 fw-bold">{{ hmac_result.algorithm }} DIGEST (HEX)</span>
+                                        <div class="d-flex gap-1">
+                                            <button class="btn btn-sm btn-cyber-secondary py-0 px-2 fs-7" onclick="copyToClipboard('hmacHexOutput', 'HMAC copied!')">
+                                                <i class="bi bi-clipboard me-1"></i> Copy
+                                            </button>
+                                            <button class="btn btn-sm btn-cyber-secondary py-0 px-2 fs-7" onclick="downloadTextAsFile('hmacHexOutput', 'hmac_digest.txt')">
+                                                <i class="bi bi-download me-1"></i> Download
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="hmacHexOutput" class="output-box text-warning">{{ hmac_result.hmac_digest }}</div>
+                                </div>
+
+                                <div class="p-3 rounded bg-dark border border-secondary border-opacity-25 fs-7 text-muted">
+                                    <div class="text-info fw-bold mb-1">How to use this digest:</div>
+                                    Send your message along with this HMAC digest to the recipient. The recipient (who also possesses the shared secret key) will re-compute the HMAC. If the digests match, the message is guaranteed to be authentic!
+                                </div>
+
+                                <div class="mt-auto pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-between text-muted fs-7">
+                                    <span>Message Size: {{ hmac_result.message_length }} bytes</span>
+                                    <span>Key Size: {{ hmac_result.key_length_bytes }} bytes</span>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="text-center my-auto py-5 text-muted">
+                                <i class="bi bi-fingerprint fs-1 opacity-50 mb-3 d-block"></i>
+                                <p class="mb-0">Supply a message and secret key to compute an HMAC message authentication code.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Verify Message Authenticity -->
+        <div class="tab-pane fade" id="verifyTab" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="cyber-card p-4">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-shield-check text-success"></i> Verification Input
+                        </h5>
+                        <form action="{{ url_for('handle_hmac_verify') }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <div class="mb-3">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <label class="form-label text-muted fs-7 fw-semibold mb-0">RECEIVED MESSAGE</label>
+                                    <button type="button" onclick="tamperMessage('hmacVerifyMessage')" class="btn btn-outline-danger btn-sm py-0 px-2 fs-7" title="Append text to simulate an attacker altering the message">
+                                        <i class="bi bi-bug me-1"></i> Simulate Tampering
+                                    </button>
+                                </div>
+                                <textarea id="hmacVerifyMessage" name="message" class="form-control code-field" rows="3" placeholder="Paste received message..." required></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted fs-7 fw-semibold">SHARED SECRET KEY</label>
+                                <input type="text" name="secret_key" class="form-control code-field" placeholder="Paste shared secret key..." required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label text-muted fs-7 fw-semibold">RECEIVED HMAC DIGEST</label>
+                                <input type="text" name="provided_digest" class="form-control code-field" placeholder="Paste hexadecimal HMAC digest..." required>
+                            </div>
+
+                            <button type="submit" class="btn btn-cyber-success w-100 py-2">
+                                <i class="bi bi-shield-check me-1"></i> Verify Authenticity (Constant-Time)
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="cyber-card p-4 h-100 d-flex flex-column">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-activity text-info"></i> Verification Verdict
+                        </h5>
+
+                        {% if verify_result %}
+                            <div class="d-flex flex-column gap-3 flex-grow-1">
+                                {% if verify_result.is_authentic %}
+                                    <div class="alert alert-success bg-opacity-25 border-success mb-2 p-3">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <i class="bi bi-patch-check-fill fs-3 text-success"></i>
+                                            <h5 class="text-success fw-bold mb-0">VERIFIED AUTHENTIC</h5>
+                                        </div>
+                                        <p class="mb-0 fs-7 text-muted">{{ verify_result.detail }}</p>
+                                    </div>
+                                {% else %}
+                                    <div class="alert alert-danger bg-opacity-25 border-danger mb-2 p-3">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <i class="bi bi-shield-x fs-3 text-danger"></i>
+                                            <h5 class="text-danger fw-bold mb-0">INTEGRITY COMPROMISED / INVALID</h5>
+                                        </div>
+                                        <p class="mb-0 fs-7 text-muted">{{ verify_result.detail }}</p>
+                                    </div>
+                                {% endif %}
+
+                                <div>
+                                    <span class="text-muted fs-7 fw-bold d-block mb-1">EXPECTED DIGEST (COMPUTED BY SERVER)</span>
+                                    <div class="output-box py-2 text-info" style="font-size: 0.8rem;">{{ verify_result.expected_digest }}</div>
+                                </div>
+
+                                <div>
+                                    <span class="text-muted fs-7 fw-bold d-block mb-1">PROVIDED DIGEST (SUPPLIED BY SENDER)</span>
+                                    <div class="output-box py-2 {% if verify_result.is_authentic %}text-success{% else %}text-danger{% endif %}" style="font-size: 0.8rem;">{{ verify_result.provided_digest }}</div>
+                                </div>
+
+                                <div class="mt-auto p-2 rounded bg-dark border border-secondary border-opacity-25 fs-7 text-muted">
+                                    <i class="bi bi-shield-lock-fill text-info me-1"></i>
+                                    <strong>Constant-Time Verification:</strong> Comparison is performed using <code>hmac.compare_digest</code>, executing in identical CPU time regardless of matching bytes, strictly immunizing against side-channel timing attacks.
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="text-center my-auto py-5 text-muted">
+                                <i class="bi bi-shield-check fs-1 opacity-50 mb-3 d-block"></i>
+                                <p class="mb-0">Enter the message, shared key, and received digest to verify message integrity.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Theory & Mechanism -->
+        <div class="tab-pane fade" id="theoryTab" role="tabpanel">
+            <div class="cyber-card p-4">
+                <h4 class="text-white fw-bold mb-3">Understanding Hash-based Message Authentication Codes (HMAC)</h4>
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-7">
+                        <p class="text-muted fs-7" style="line-height: 1.8;">
+                            Why not just hash the key concatenated with the message: $\text{hash}(K \parallel M)$?
+                            Because simple hash concatenation in Merkle-Damg&aring;rd hash functions (like MD5, SHA-1, SHA-256) is vulnerable to <strong>Length Extension Attacks</strong>!
+                            An attacker who intercepts $\text{hash}(K \parallel M)$ can append new data to $M$ and calculate a valid hash without knowing the secret key $K$.
+                        </p>
+                        <h6 class="text-info fw-bold">The RFC 2104 HMAC Formula:</h6>
+                        <div class="p-3 rounded bg-dark border border-info border-opacity-25 code-field text-info mb-3">
+                            HMAC(K, M) = H( (K' &oplus; opad) &parallel; H( (K' &oplus; ipad) &parallel; M ) )
+                        </div>
+                        <ul class="text-muted fs-7 d-flex flex-column gap-2 mb-0">
+                            <li><strong>ipad (Inner Pad):</strong> Repeated byte constant <code>0x36</code>.</li>
+                            <li><strong>opad (Outer Pad):</strong> Repeated byte constant <code>0x5c</code>.</li>
+                            <li><strong>Nested Hashing:</strong> The inner hash digests the message with the inner key; the outer hash digests the result with the outer key, completely neutralizing length extension attacks!</li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="diagram-box p-3 text-center">
+                            <span class="text-info fw-bold fs-7 text-uppercase tracking-wider">HMAC Architecture Flow</span>
+                            <div class="d-flex flex-column gap-2 align-items-center mt-3">
+                                <div class="diagram-node w-100 fs-7">Key &oplus; Inner Pad (0x36) + Message</div>
+                                <i class="bi bi-arrow-down text-info"></i>
+                                <div class="diagram-node active-node w-100 fs-7 text-info">Inner Hash H(...)</div>
+                                <i class="bi bi-arrow-down text-warning"></i>
+                                <div class="diagram-node w-100 fs-7 text-warning">Key &oplus; Outer Pad (0x5c) + Inner Result</div>
+                                <i class="bi bi-arrow-down text-success"></i>
+                                <div class="diagram-node w-100 fs-7 text-success border-success">Final HMAC-SHA256 Digest</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

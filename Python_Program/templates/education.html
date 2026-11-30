@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}Educational Learning Center – CryptoShield{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header Banner -->
+    <div class="cyber-card p-4 mb-4" style="background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.1) 0%, rgba(13, 21, 39, 0.95) 70%);">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="cyber-badge badge-info-cyber"><i class="bi bi-mortarboard"></i> Academic Cyber Curriculum</span>
+            <span class="cyber-badge badge-success-cyber">Theory & Implementation</span>
+        </div>
+        <h2 class="text-white fw-bold mb-2">Cryptographic Foundations & Security Principles</h2>
+        <p class="text-muted mb-0" style="max-width: 780px;">
+            A complete guide explaining the mathematical, structural, and practical principles of modern cryptography for computer science students.
+        </p>
+    </div>
+
+    <!-- Core Definitions Grid -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-lg-4">
+            <div class="cyber-card p-3 h-100">
+                <div class="d-flex align-items-center gap-2 mb-2 text-info">
+                    <i class="bi bi-shield-shaded fs-4"></i>
+                    <h5 class="mb-0 fw-bold">What is Cryptography?</h5>
+                </div>
+                <p class="text-muted fs-7 mb-0">
+                    The science and practice of securing communication and data against adversarial third parties, ensuring confidentiality, integrity, authenticity, and non-repudiation.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="cyber-card p-3 h-100">
+                <div class="d-flex align-items-center gap-2 mb-2 text-success">
+                    <i class="bi bi-lock fs-4"></i>
+                    <h5 class="mb-0 fw-bold">Encryption vs Decryption</h5>
+                </div>
+                <p class="text-muted fs-7 mb-0">
+                    <strong>Encryption</strong> transforms readable plaintext into unintelligible ciphertext using an algorithm and key. <strong>Decryption</strong> is the mathematical inverse, recovering plaintext using the matching key.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="cyber-card p-3 h-100">
+                <div class="d-flex align-items-center gap-2 mb-2 text-warning">
+                    <i class="bi bi-fingerprint fs-4"></i>
+                    <h5 class="mb-0 fw-bold">Digital Integrity & Hashing</h5>
+                </div>
+                <p class="text-muted fs-7 mb-0">
+                    The guarantee that data has not been modified, corrupted, or altered in transit. Cryptographic hashes provide a unique deterministic fingerprint of arbitrary data.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparison Table: Symmetric vs Asymmetric -->
+    <div class="cyber-card p-4 mb-4">
+        <h4 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+            <i class="bi bi-table text-info"></i> Comparison: Symmetric vs Asymmetric Cryptography
+        </h4>
+        <div class="table-responsive">
+            <table class="table table-cyber">
+                <thead>
+                    <tr>
+                        <th>Criteria</th>
+                        <th>Symmetric Cryptography (AES-256)</th>
+                        <th>Asymmetric Cryptography (RSA-2048)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="fw-semibold text-muted">Key Usage</td>
+                        <td>A single shared secret key is used for both encryption and decryption.</td>
+                        <td>Two mathematically linked keys: Public Key (encrypts) and Private Key (decrypts).</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold text-muted">Computational Speed</td>
+                        <td><span class="badge bg-success bg-opacity-25 text-success">Extremely Fast</span> (Hardware accelerated with AES-NI instructions).</td>
+                        <td><span class="badge bg-warning bg-opacity-25 text-warning">Slow</span> (Requires large modular exponentiations).</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold text-muted">Typical Key Sizes</td>
+                        <td>128, 192, 256 bits.</td>
+                        <td>2048, 3072, 4096 bits.</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold text-muted">Payload Capacity</td>
+                        <td>Arbitrary large streams, gigabyte files, disk blocks.</td>
+                        <td>Strictly limited to key size (190 bytes for RSA-2048-OAEP-SHA256).</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold text-muted">Primary Use Case</td>
+                        <td>Bulk data encryption, file storage, VPN tunnels.</td>
+                        <td>Secure key exchange, digital signatures, identity verification.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Comparison Table: Encryption vs Hashing -->
+    <div class="cyber-card p-4 mb-4">
+        <h4 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+            <i class="bi bi-arrow-left-right text-warning"></i> Fundamental Difference: Encryption vs Hashing
+        </h4>
+        <div class="table-responsive">
+            <table class="table table-cyber">
+                <thead>
+                    <tr>
+                        <th>Attribute</th>
+                        <th>Encryption (AES / RSA)</th>
+                        <th>Hashing (SHA-256 / SHA-512)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="fw-semibold text-muted">Directionality</td>
+                        <td><strong class="text-info">Two-Way</strong> (Can be decrypted back to plaintext).</td>
+                        <td><strong class="text-warning">Strictly One-Way</strong> (Impossible to reverse or decrypt).</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold text-muted">Key Requirement</td>
+                        <td>Requires a secret or private key.</td>
+                        <td>No key used (unkeyed deterministic compression).</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold text-muted">Output Length</td>
+                        <td>Proportional to input size.</td>
+                        <td>Strictly fixed length (256 bits or 512 bits) regardless of input size.</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold text-muted">Primary Purpose</td>
+                        <td>Confidentiality of secret data.</td>
+                        <td>Integrity verification, password verification, digital signatures.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Architectural Diagrams Section -->
+    <h4 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+        <i class="bi bi-diagram-3-fill text-info"></i> Visual Cryptographic Flow Diagrams
+    </h4>
+
+    <div class="row g-4 mb-4">
+        <!-- AES Diagram -->
+        <div class="col-lg-4">
+            <div class="cyber-card p-4 h-100 text-center">
+                <span class="cyber-badge badge-info-cyber mb-3">Symmetric Flow</span>
+                <h5 class="text-white fw-bold mb-3">AES-256-GCM Flow</h5>
+                <div class="d-flex flex-column gap-2 align-items-center fs-7">
+                    <div class="diagram-node w-100">Plain Text (M)</div>
+                    <i class="bi bi-arrow-down text-info"></i>
+                    <div class="diagram-node active-node w-100 text-info">AES Encryption + Secret Key (K) + Nonce</div>
+                    <i class="bi bi-arrow-down text-info"></i>
+                    <div class="diagram-node w-100">Ciphertext (C) + Tag (T)</div>
+                    <i class="bi bi-arrow-down text-success"></i>
+                    <div class="diagram-node active-node w-100 text-success border-success">AES Decryption + Same Key (K)</div>
+                    <i class="bi bi-arrow-down text-success"></i>
+                    <div class="diagram-node w-100 text-white">Original Text (M)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RSA Diagram -->
+        <div class="col-lg-4">
+            <div class="cyber-card p-4 h-100 text-center">
+                <span class="cyber-badge badge-info-cyber mb-3">Asymmetric Flow</span>
+                <h5 class="text-white fw-bold mb-3">RSA-2048 Flow</h5>
+                <div class="d-flex flex-column gap-2 align-items-center fs-7">
+                    <div class="diagram-node w-100">Plain Text (M)</div>
+                    <i class="bi bi-arrow-down text-info"></i>
+                    <div class="diagram-node active-node w-100 text-info">Public Key Encryption (OAEP)</div>
+                    <i class="bi bi-arrow-down text-info"></i>
+                    <div class="diagram-node w-100">Ciphertext (C)</div>
+                    <i class="bi bi-arrow-down text-warning"></i>
+                    <div class="diagram-node active-node w-100 text-warning border-warning">Private Key Decryption</div>
+                    <i class="bi bi-arrow-down text-success"></i>
+                    <div class="diagram-node w-100 text-white">Original Text (M)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SHA Diagram -->
+        <div class="col-lg-4">
+            <div class="cyber-card p-4 h-100 text-center">
+                <span class="cyber-badge badge-warning-cyber mb-3">Hash Flow</span>
+                <h5 class="text-white fw-bold mb-3">SHA-256 One-Way Flow</h5>
+                <div class="d-flex flex-column gap-2 align-items-center fs-7">
+                    <div class="diagram-node w-100">Input Message (Any Length)</div>
+                    <i class="bi bi-arrow-down text-warning"></i>
+                    <div class="diagram-node active-node w-100 text-warning border-warning">SHA-256 Compression Function</div>
+                    <i class="bi bi-arrow-down text-info"></i>
+                    <div class="diagram-node w-100 text-info border-info">Fixed 256-Bit Hash Digest</div>
+                    <div class="mt-3 p-2 rounded bg-danger bg-opacity-10 border border-danger border-opacity-25 text-danger fw-bold">
+                        <i class="bi bi-slash-circle me-1"></i> No Decryption Operation
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Real-World Applications -->
+    <div class="cyber-card p-4">
+        <h4 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+            <i class="bi bi-globe2 text-info"></i> Real-World Applications of Cryptography
+        </h4>
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-4">
+                <div class="p-3 rounded bg-dark border border-secondary border-opacity-25 h-100">
+                    <h6 class="text-info fw-bold mb-1"><i class="bi bi-lock-fill me-1"></i> TLS / HTTPS Web Security</h6>
+                    <p class="text-muted fs-7 mb-0">Protects all web traffic by using RSA/ECC certificates for identity authentication and AES-GCM for encrypted data transport.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="p-3 rounded bg-dark border border-secondary border-opacity-25 h-100">
+                    <h6 class="text-success fw-bold mb-1"><i class="bi bi-chat-dots-fill me-1"></i> End-to-End Encrypted Messaging</h6>
+                    <p class="text-muted fs-7 mb-0">Signal and WhatsApp implement the Double Ratchet Algorithm with AES-256 and asymmetric public-key cryptography.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="p-3 rounded bg-dark border border-secondary border-opacity-25 h-100">
+                    <h6 class="text-warning fw-bold mb-1"><i class="bi bi-hdd-fill me-1"></i> Full Disk Encryption</h6>
+                    <p class="text-muted fs-7 mb-0">BitLocker and LUKS encrypt hard drive blocks in real time with AES-XTS to protect data on lost or stolen laptops.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

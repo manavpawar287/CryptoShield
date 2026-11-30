@@ -1,0 +1,371 @@
+{% extends "base.html" %}
+
+{% block title %}Cryptographic Hashing – CryptoShield{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header Banner -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="cyber-badge badge-warning-cyber"><i class="bi bi-hash"></i> One-Way Hash Functions</span>
+                <span class="cyber-badge badge-info-cyber">FIPS 180-4 Standard</span>
+            </div>
+            <h2 class="text-white fw-bold mb-1">SHA-256 & SHA-512 Hashing Suite</h2>
+            <p class="text-muted mb-0">Deterministic cryptographic message digests, file integrity checks, and Avalanche Effect demonstrations.</p>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-tabs nav-tabs-cyber mb-4" id="hashTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="text-hash-tab" data-bs-toggle="tab" data-bs-target="#textHashTab" type="button" role="tab">
+                <i class="bi bi-file-text me-1"></i> Text Hashing
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="file-hash-tab" data-bs-toggle="tab" data-bs-target="#fileHashTab" type="button" role="tab">
+                <i class="bi bi-file-earmark-check me-1"></i> File Integrity Hash
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="avalanche-tab" data-bs-toggle="tab" data-bs-target="#avalancheTab" type="button" role="tab">
+                <i class="bi bi-lightning-charge me-1"></i> Avalanche Effect Visualizer
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="hash-edu-tab" data-bs-toggle="tab" data-bs-target="#hashEduTab" type="button" role="tab">
+                <i class="bi bi-book me-1"></i> Why Hashing Cannot Be Decrypted
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="hashTabsContent">
+        <!-- Tab 1: Text Hashing -->
+        <div class="tab-pane fade show active" id="textHashTab" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="cyber-card p-4">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-input-cursor-text text-info"></i> Input Text
+                        </h5>
+                        <form action="{{ url_for('handle_hash_text') }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted fs-7 fw-semibold">SELECT ALGORITHM</label>
+                                <select name="algorithm" class="form-select">
+                                    <option value="sha256" {% if hash_result and hash_result.algorithm == 'SHA256' %}selected{% endif %}>SHA-256 (256-bit / 32-byte digest)</option>
+                                    <option value="sha512" {% if hash_result and hash_result.algorithm == 'SHA512' %}selected{% endif %}>SHA-512 (512-bit / 64-byte digest)</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label text-muted fs-7 fw-semibold">TEXT CONTENT</label>
+                                <textarea name="text" class="form-control code-field" rows="5" placeholder="Enter text to hash..." required></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-cyber-primary w-100 py-2">
+                                <i class="bi bi-hash me-1"></i> Compute Cryptographic Hash
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="cyber-card p-4 h-100 d-flex flex-column">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-fingerprint text-warning"></i> Generated Message Digest
+                        </h5>
+
+                        {% if hash_result %}
+                            <div class="d-flex flex-column gap-3 flex-grow-1">
+                                <div>
+                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                        <span class="text-muted fs-7 fw-bold">{{ hash_result.algorithm }} DIGEST (HEXADECIMAL)</span>
+                                        <button class="btn btn-sm btn-cyber-secondary py-0 px-2 fs-7" onclick="copyToClipboard('hashHexOutput', 'Hash copied!')">
+                                            <i class="bi bi-clipboard me-1"></i> Copy
+                                        </button>
+                                    </div>
+                                    <div id="hashHexOutput" class="output-box text-warning">{{ hash_result.hex_digest }}</div>
+                                </div>
+
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <span class="text-muted fs-7 fw-bold d-block mb-1">BIT LENGTH</span>
+                                        <div class="output-box py-2">{{ hash_result.bit_length }} bits</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="text-muted fs-7 fw-bold d-block mb-1">BYTE LENGTH</span>
+                                        <div class="output-box py-2">{{ hash_result.byte_length }} bytes</div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <span class="text-muted fs-7 fw-bold d-block mb-1">BINARY REPRESENTATION</span>
+                                    <div class="output-box text-muted py-2" style="font-size: 0.72rem; max-height: 100px;">{{ hash_result.bin_digest }}</div>
+                                </div>
+
+                                <div class="alert alert-info bg-opacity-25 border-info mt-auto mb-0 fs-7">
+                                    <i class="bi bi-info-circle-fill me-1"></i>
+                                    Hashes are strictly <strong>one-way</strong> mathematical representations. It is impossible to reverse or "decrypt" this digest back to the original text.
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="text-center my-auto py-5 text-muted">
+                                <i class="bi bi-hash fs-1 opacity-50 mb-3 d-block"></i>
+                                <p class="mb-0">Enter text and select SHA-256 or SHA-512 to generate a deterministic message digest.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: File Integrity Hash -->
+        <div class="tab-pane fade" id="fileHashTab" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="cyber-card p-4">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-upload text-info"></i> Upload File for Integrity Check
+                        </h5>
+                        <form id="fileHashForm">
+                            <div class="mb-3">
+                                <label class="form-label text-muted fs-7 fw-semibold">SELECT ALGORITHM</label>
+                                <select id="fileHashAlg" class="form-select">
+                                    <option value="sha256" selected>SHA-256</option>
+                                    <option value="sha512">SHA-512</option>
+                                </select>
+                            </div>
+
+                            <div class="upload-zone mb-3">
+                                <i class="bi bi-cloud-arrow-up-fill"></i>
+                                <div class="fw-semibold text-white mb-1">Click to select or drag and drop a file</div>
+                                <div class="file-name-display text-muted fs-7">Any format (PDF, DOCX, ZIP, PNG, etc. up to 32 MB)</div>
+                                <input type="file" id="fileHashInput" class="d-none">
+                            </div>
+
+                            <button type="button" onclick="calculateFileHash()" class="btn btn-cyber-primary w-100 py-2">
+                                <i class="bi bi-fingerprint me-1"></i> Calculate File Hash
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="cyber-card p-4 h-100 d-flex flex-column">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-check2-circle text-success"></i> File Integrity Verifier
+                        </h5>
+
+                        <div id="fileHashPlaceholder" class="text-center my-auto py-5 text-muted">
+                            <i class="bi bi-file-earmark-lock fs-1 opacity-50 mb-3 d-block"></i>
+                            <p class="mb-0">Upload a file and compute its cryptographic checksum.</p>
+                        </div>
+
+                        <div id="fileHashResults" class="d-none d-flex flex-column gap-3 flex-grow-1">
+                            <div>
+                                <span class="text-muted fs-7 fw-bold d-block mb-1">FILE DETAILS</span>
+                                <div class="d-flex justify-content-between p-2 rounded bg-dark border border-secondary border-opacity-25 fs-7">
+                                    <span id="fileHashName" class="text-white fw-semibold">filename.ext</span>
+                                    <span id="fileHashSize" class="text-info">0 KB</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <span class="text-muted fs-7 fw-bold" id="fileHashLabel">SHA-256 CHECKSUM (HEX)</span>
+                                    <button class="btn btn-sm btn-cyber-secondary py-0 px-2 fs-7" onclick="copyToClipboard('fileHashHexOutput')">
+                                        <i class="bi bi-clipboard me-1"></i> Copy
+                                    </button>
+                                </div>
+                                <div id="fileHashHexOutput" class="output-box text-warning"></div>
+                            </div>
+
+                            <!-- Integrity Comparison Tool -->
+                            <div class="mt-2 pt-3 border-top border-secondary border-opacity-25">
+                                <label class="form-label text-muted fs-7 fw-semibold">COMPARE WITH EXPECTED HASH (VERIFY INTEGRITY)</label>
+                                <div class="input-group">
+                                    <input type="text" id="expectedHashInput" class="form-control code-field" placeholder="Paste known official hash to verify match...">
+                                    <button class="btn btn-cyber-secondary" type="button" onclick="verifyFileChecksum()">Compare</button>
+                                </div>
+                                <div id="checksumVerdict" class="mt-2 fs-7 d-none"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Avalanche Effect Visualizer -->
+        <div class="tab-pane fade" id="avalancheTab" role="tabpanel">
+            <div class="cyber-card p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <h4 class="text-white fw-bold mb-1">The Avalanche Effect Demonstrator</h4>
+                        <p class="text-muted fs-7 mb-0">A fundamental requirement of secure cryptographic hashing: flipping 1 bit in input flips ~50% of output bits.</p>
+                    </div>
+                    <button type="button" onclick="calculateLiveAvalanche()" class="btn btn-sm btn-cyber-primary">
+                        <i class="bi bi-lightning-charge me-1"></i> Recalculate
+                    </button>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-5">
+                        <label class="form-label text-muted fs-7 fw-semibold">INPUT STRING A</label>
+                        <input type="text" id="avalancheText1" class="form-control code-field" value="CryptoShield" oninput="calculateLiveAvalanche()">
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label text-muted fs-7 fw-semibold">INPUT STRING B (1 CHARACTER DIFFERENCE)</label>
+                        <input type="text" id="avalancheText2" class="form-control code-field" value="cryptoshield" oninput="calculateLiveAvalanche()">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label text-muted fs-7 fw-semibold">ALGORITHM</label>
+                        <select id="avalancheAlg" class="form-select" onchange="calculateLiveAvalanche()">
+                            <option value="sha256" selected>SHA-256</option>
+                            <option value="sha512">SHA-512</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="avalancheResults" class="cyber-card p-3">
+                    <div class="row g-3 mb-3">
+                        <div class="col-lg-6">
+                            <span class="text-muted fs-7 fw-bold d-block mb-1">HASH FOR STRING A</span>
+                            <div id="hash1Display" class="output-box py-2 text-info"></div>
+                        </div>
+                        <div class="col-lg-6">
+                            <span class="text-muted fs-7 fw-bold d-block mb-1">HASH FOR STRING B</span>
+                            <div id="hash2Display" class="output-box py-2 text-warning"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between text-muted fs-7 mb-1">
+                            <span class="fw-bold">BIT DIVERGENCE (HAMMING DISTANCE)</span>
+                            <span id="diffBitsDisplay" class="text-info fw-bold">Calculating...</span>
+                        </div>
+                        <div class="progress" style="height: 20px; background-color: var(--bg-surface-elevated); border: 1px solid var(--border-color);">
+                            <div id="avalancheProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-info fw-bold" role="progressbar" style="width: 50%;">50%</div>
+                        </div>
+                    </div>
+
+                    <div class="p-2 rounded bg-dark border border-secondary border-opacity-25 fs-7 text-muted">
+                        <i class="bi bi-lightbulb-fill text-warning me-1"></i>
+                        Notice how changing only <strong>one character</strong> ('C' vs 'c') causes roughly half of all 256 bits to randomly invert. This mathematical chaos guarantees that an attacker cannot deduce relationships between inputs based on their hashes.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Educational Theory -->
+        <div class="tab-pane fade" id="hashEduTab" role="tabpanel">
+            <div class="cyber-card p-4">
+                <h4 class="text-white fw-bold mb-3">Why Hashing Is Strictly One-Way and Cannot Be Decrypted</h4>
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <p class="text-muted fs-7" style="line-height: 1.8;">
+                            A common misconception among beginner computer science students is confusing <strong>hashing</strong> with <strong>encryption</strong>.
+                        </p>
+                        <h6 class="text-info fw-bold">1. Information Destruction (Pigeonhole Principle)</h6>
+                        <p class="text-muted fs-7" style="line-height: 1.7;">
+                            A SHA-256 hash always produces exactly 256 bits (32 bytes) regardless of whether the input is a single letter, an entire encyclopedia, or a 10 GB operating system image.
+                            Because billions of bytes are compressed down to 32 bytes, information is irreversibly discarded. It is mathematically impossible to reconstruct 10 GB of data from 32 bytes.
+                        </p>
+                        <h6 class="text-info fw-bold">2. Pre-Image Resistance</h6>
+                        <p class="text-muted fs-7" style="line-height: 1.7;">
+                            Given a hash digest $h$, it is computationally infeasible to find any message $m$ such that $\text{hash}(m) = h$.
+                            For SHA-256, finding a pre-image requires $2^{256}$ brute-force operations—a number larger than the total atoms in the observable universe.
+                        </p>
+                        <h6 class="text-info fw-bold">3. No Secret Key Exists</h6>
+                        <p class="text-muted fs-7" style="line-height: 1.7;">
+                            Encryption algorithms (AES, RSA) use a secret key to map plaintext to ciphertext and that same or related key to reverse the process.
+                            Hashing uses <em>no key</em>—it is an irreversible mathematical one-way compression function.
+                        </p>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="diagram-box p-3 text-center">
+                            <span class="text-warning fw-bold fs-7 text-uppercase tracking-wider">One-Way Function Architecture</span>
+                            <div class="d-flex flex-column gap-2 align-items-center mt-3">
+                                <div class="diagram-node w-100 fs-7">Arbitrary Input Message (M)</div>
+                                <i class="bi bi-arrow-down text-warning"></i>
+                                <div class="diagram-node active-node w-100 fs-7 text-warning border-warning">SHA-256 Merkle-Damg&aring;rd / Compression</div>
+                                <i class="bi bi-arrow-down text-info"></i>
+                                <div class="diagram-node w-100 fs-7 text-info border-info">Fixed 256-Bit Hex Digest (H)</div>
+                                <div class="mt-2 text-danger fw-bold fs-7">
+                                    <i class="bi bi-slash-circle me-1"></i> REVERSAL IMPOSSIBLE
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    calculateLiveAvalanche();
+});
+
+async function calculateFileHash() {
+    const fileInput = document.getElementById('fileHashInput');
+    const alg = document.getElementById('fileHashAlg').value;
+    if (!fileInput.files || fileInput.files.length === 0) {
+        showToast('Please select a file to hash.', 'warning');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', fileInput.files[0]);
+    formData.append('algorithm', alg);
+    formData.append('csrf_token', getCsrfToken());
+
+    try {
+        const res = await fetch('/hashing/file', {
+            method: 'POST',
+            body: formData
+        });
+        const data = await res.json();
+        if (data.success && data.result) {
+            const r = data.result;
+            document.getElementById('fileHashPlaceholder').classList.add('d-none');
+            document.getElementById('fileHashResults').classList.remove('d-none');
+            document.getElementById('fileHashName').innerText = r.filename;
+            document.getElementById('fileHashSize').innerText = (r.file_size_bytes / 1024).toFixed(1) + ' KB';
+            document.getElementById('fileHashLabel').innerText = `${r.algorithm} CHECKSUM (HEX)`;
+            document.getElementById('fileHashHexOutput').innerText = r.hex_digest;
+            showToast(`${r.algorithm} checksum calculated!`, 'success');
+        } else {
+            showToast('File hashing error: ' + (data.error || 'Failed'), 'danger');
+        }
+    } catch (e) {
+        showToast('Network error while hashing file: ' + e, 'danger');
+    }
+}
+
+function verifyFileChecksum() {
+    const calculated = document.getElementById('fileHashHexOutput').innerText.trim().toLowerCase();
+    const expected = document.getElementById('expectedHashInput').value.trim().toLowerCase();
+    const verdict = document.getElementById('checksumVerdict');
+
+    if (!expected) {
+        showToast('Please enter an expected hash to compare.', 'warning');
+        return;
+    }
+
+    verdict.classList.remove('d-none');
+    if (calculated === expected) {
+        verdict.className = 'mt-2 p-2 rounded bg-success bg-opacity-25 border border-success text-success fw-bold';
+        verdict.innerHTML = '<i class="bi bi-shield-check me-1"></i> CHECKSUM MATCH! The file is authentic and unaltered.';
+    } else {
+        verdict.className = 'mt-2 p-2 rounded bg-danger bg-opacity-25 border border-danger text-danger fw-bold';
+        verdict.innerHTML = '<i class="bi bi-shield-x me-1"></i> CHECKSUM MISMATCH! The file has been corrupted or modified.';
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}Key Management & Vault – CryptoShield{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header Banner -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="cyber-badge badge-info-cyber"><i class="bi bi-safe2"></i> Key Vault</span>
+                <span class="cyber-badge badge-success-cyber">Cryptographic Lifecycle</span>
+            </div>
+            <h2 class="text-white fw-bold mb-1">Key Management & Inspection Center</h2>
+            <p class="text-muted mb-0">Generate, inspect, format, and audit symmetric and asymmetric cryptographic keys.</p>
+        </div>
+        <button onclick="generateFullBundle()" class="btn btn-cyber-primary d-none d-md-inline-flex align-items-center gap-2">
+            <i class="bi bi-collection"></i> 1-Click Starter Bundle
+        </button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-tabs nav-tabs-cyber mb-4" id="keyTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="inspect-tab" data-bs-toggle="tab" data-bs-target="#inspectTab" type="button" role="tab">
+                <i class="bi bi-search me-1"></i> Key Inspector & Validator
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="generator-tab" data-bs-toggle="tab" data-bs-target="#generatorTab" type="button" role="tab">
+                <i class="bi bi-key-fill me-1"></i> Dedicated Key Generators
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="advisory-tab" data-bs-toggle="tab" data-bs-target="#advisoryTab" type="button" role="tab">
+                <i class="bi bi-shield-exclamation me-1"></i> Key Security Best Practices
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="keyTabsContent">
+        <!-- Tab 1: Key Inspector -->
+        <div class="tab-pane fade show active" id="inspectTab" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="cyber-card p-4">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-terminal text-info"></i> Paste Key for Inspection
+                        </h5>
+
+                        <form action="{{ url_for('handle_inspect_key') }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted fs-7 fw-semibold">KEY DATA (HEX, BASE64, OR PEM)</label>
+                                <textarea name="key_text" class="form-control code-field" rows="8" placeholder="Paste an AES key (64 hex / 44 base64 chars) or an RSA PEM key (-----BEGIN...) to inspect..." required></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-cyber-primary w-100 py-2">
+                                <i class="bi bi-search me-1"></i> Inspect & Validate Key
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="cyber-card p-4 h-100 d-flex flex-column">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-check2-circle text-info"></i> Inspection Report
+                        </h5>
+
+                        {% if inspection %}
+                            {% if inspection.valid %}
+                                <div class="alert alert-success bg-opacity-25 border-success mb-3 p-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-check-circle-fill text-success fs-4"></i>
+                                        <div>
+                                            <div class="fw-bold text-success">Valid {{ inspection.type }}</div>
+                                            <div class="fs-7 text-muted">{{ inspection.security_status }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table table-cyber">
+                                        <tbody>
+                                            <tr>
+                                                <td class="text-muted fw-semibold">Key Classification</td>
+                                                <td class="text-white fw-bold">{{ inspection.type }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted fw-semibold">Bit Strength</td>
+                                                <td><span class="badge bg-info bg-opacity-25 text-info">{{ inspection.key_size_bits }} bits</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted fw-semibold">Format / Encoding</td>
+                                                <td class="text-muted">{{ inspection.format }}</td>
+                                            </tr>
+                                            {% if inspection.public_exponent %}
+                                            <tr>
+                                                <td class="text-muted fw-semibold">Public Exponent (e)</td>
+                                                <td class="text-muted">{{ inspection.public_exponent }}</td>
+                                            </tr>
+                                            {% endif %}
+                                            <tr>
+                                                <td class="text-muted fw-semibold">Confidentiality Tier</td>
+                                                <td>
+                                                    {% if inspection.is_private %}
+                                                        <span class="cyber-badge badge-danger-cyber"><i class="bi bi-lock-fill"></i> Secret / Private</span>
+                                                    {% else %}
+                                                        <span class="cyber-badge badge-success-cyber"><i class="bi bi-globe"></i> Public Key</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="alert alert-danger bg-opacity-25 border-danger mb-3 p-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-x-circle-fill text-danger fs-4"></i>
+                                        <div>
+                                            <div class="fw-bold text-danger">Invalid Key</div>
+                                            <div class="fs-7 text-muted">{{ inspection.error }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <div class="text-center my-auto py-5 text-muted">
+                                <i class="bi bi-safe2 fs-1 opacity-50 mb-3 d-block"></i>
+                                <p class="mb-0">Paste any cryptographic key on the left to analyze its format, length, and security characteristics.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Dedicated Key Generators -->
+        <div class="tab-pane fade" id="generatorTab" role="tabpanel">
+            <div class="row g-4">
+                <!-- AES Generator Card -->
+                <div class="col-lg-6">
+                    <div class="cyber-card p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h5 class="text-white fw-bold mb-0">AES-256 Symmetric Key</h5>
+                            <button onclick="generateAesKey('dedicatedAesKeyHex')" class="btn btn-sm btn-cyber-primary">
+                                <i class="bi bi-arrow-repeat me-1"></i> Generate
+                            </button>
+                        </div>
+                        <div class="mb-3">
+                            <span class="text-muted fs-7 fw-bold d-block mb-1">HEXADECIMAL (64 CHARACTERS)</span>
+                            <div class="input-group">
+                                <input type="text" id="dedicatedAesKeyHex" class="form-control code-field" placeholder="Click Generate...">
+                                <button class="btn btn-cyber-secondary" onclick="copyToClipboard('dedicatedAesKeyHex', 'Hex Key copied!')"><i class="bi bi-clipboard"></i></button>
+                            </div>
+                        </div>
+                        <p class="text-muted fs-7 mb-0">256-bit entropy generated using cryptographically secure PRNG (<code>os.urandom</code>).</p>
+                    </div>
+                </div>
+
+                <!-- HMAC Secret Generator Card -->
+                <div class="col-lg-6">
+                    <div class="cyber-card p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h5 class="text-white fw-bold mb-0">HMAC-SHA256 Secret Key</h5>
+                            <button onclick="generateHmacKey('dedicatedHmacSecret')" class="btn btn-sm btn-cyber-primary">
+                                <i class="bi bi-arrow-repeat me-1"></i> Generate
+                            </button>
+                        </div>
+                        <div class="mb-3">
+                            <span class="text-muted fs-7 fw-bold d-block mb-1">SECRET KEY (HEX)</span>
+                            <div class="input-group">
+                                <input type="text" id="dedicatedHmacSecret" class="form-control code-field" placeholder="Click Generate...">
+                                <button class="btn btn-cyber-secondary" onclick="copyToClipboard('dedicatedHmacSecret', 'HMAC Secret copied!')"><i class="bi bi-clipboard"></i></button>
+                            </div>
+                        </div>
+                        <p class="text-muted fs-7 mb-0">Shared secret key suitable for high-security HMAC authentication.</p>
+                    </div>
+                </div>
+
+                <!-- 1-Click Starter Bundle Display -->
+                <div class="col-12">
+                    <div id="bundleContainer" class="cyber-card p-4 d-none">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-collection-fill text-info"></i> Full Cryptographic Starter Bundle
+                        </h5>
+                        <div class="row g-3 mb-3">
+                            <div class="col-lg-6">
+                                <span class="text-muted fs-7 fw-bold d-block mb-1">AES-256 KEY</span>
+                                <div id="bundleAesKey" class="output-box py-2 text-info"></div>
+                            </div>
+                            <div class="col-lg-6">
+                                <span class="text-muted fs-7 fw-bold d-block mb-1">HMAC SECRET KEY</span>
+                                <div id="bundleHmacKey" class="output-box py-2 text-warning"></div>
+                            </div>
+                            <div class="col-lg-6">
+                                <span class="text-muted fs-7 fw-bold d-block mb-1">RSA-2048 PUBLIC KEY (PEM)</span>
+                                <div id="bundleRsaPub" class="output-box" style="max-height: 120px;"></div>
+                            </div>
+                            <div class="col-lg-6">
+                                <span class="text-muted fs-7 fw-bold d-block mb-1">RSA-2048 PRIVATE KEY (PEM)</span>
+                                <div id="bundleRsaPriv" class="output-box text-warning" style="max-height: 120px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Security Best Practices -->
+        <div class="tab-pane fade" id="advisoryTab" role="tabpanel">
+            <div class="cyber-card p-4">
+                <h4 class="text-white fw-bold mb-3">Cryptographic Key Security & Storage Best Practices</h4>
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="d-flex flex-column gap-3">
+                            <div class="p-3 rounded bg-dark border border-secondary border-opacity-25">
+                                <h6 class="text-warning fw-bold mb-1"><i class="bi bi-exclamation-triangle me-1"></i> Never Hardcode Secret Keys</h6>
+                                <p class="text-muted fs-7 mb-0">Never embed encryption keys or private keys directly in source code or Git repositories. Use environment variables or Key Vault services (AWS KMS, Azure Key Vault, HashiCorp Vault).</p>
+                            </div>
+                            <div class="p-3 rounded bg-dark border border-secondary border-opacity-25">
+                                <h6 class="text-info fw-bold mb-1"><i class="bi bi-arrow-repeat me-1"></i> Nonce Management in AES-GCM</h6>
+                                <p class="text-muted fs-7 mb-0">Never reuse a nonce with the same key. Reusing a nonce under AES-GCM allows an attacker to recover the authentication key (GHASH) and forge arbitrary messages.</p>
+                            </div>
+                            <div class="p-3 rounded bg-dark border border-secondary border-opacity-25">
+                                <h6 class="text-danger fw-bold mb-1"><i class="bi bi-lock me-1"></i> Private Key Confidentiality</h6>
+                                <p class="text-muted fs-7 mb-0">RSA private keys must never be transmitted over plaintext channels. Restrict file permissions (e.g. <code>chmod 600 private_key.pem</code>) to prevent unauthorized local read access.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="d-flex flex-column gap-3">
+                            <div class="p-3 rounded bg-dark border border-secondary border-opacity-25">
+                                <h6 class="text-success fw-bold mb-1"><i class="bi bi-shield-check me-1"></i> Sufficient Key Lengths</h6>
+                                <p class="text-muted fs-7 mb-0">Use at least 256 bits for symmetric algorithms (AES-256) and at least 2048 bits for RSA. RSA-1024 is deprecated and vulnerable to institutional factoring capabilities.</p>
+                            </div>
+                            <div class="p-3 rounded bg-dark border border-secondary border-opacity-25">
+                                <h6 class="text-info fw-bold mb-1"><i class="bi bi-shield-slash me-1"></i> Safe Deprecation Rules</h6>
+                                <p class="text-muted fs-7 mb-0">Never use DES, 3DES, RC4, MD5, or SHA-1 for new security-sensitive applications. Always favor modern AEAD ciphers like AES-256-GCM or ChaCha20-Poly1305.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function generateFullBundle() {
+    try {
+        const res = await fetch('/key-management/generate-bundle', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            }
+        });
+        const data = await res.json();
+        if (data.success && data.bundle) {
+            const b = data.bundle;
+            document.getElementById('bundleAesKey').innerText = b.aes_key_hex;
+            document.getElementById('bundleHmacKey').innerText = b.hmac_secret_hex;
+            document.getElementById('bundleRsaPub').innerText = b.rsa_public_pem;
+            document.getElementById('bundleRsaPriv').innerText = b.rsa_private_pem;
+            document.getElementById('bundleContainer').classList.remove('d-none');
+            
+            // Switch to generator tab if not already on it
+            const genTabBtn = document.getElementById('generator-tab');
+            if (genTabBtn) new bootstrap.Tab(genTabBtn).show();
+            showToast('Complete starter key bundle generated!', 'success');
+        }
+    } catch (e) {
+        showToast('Error generating bundle: ' + e, 'danger');
+    }
+}
+</script>
+{% endblock %}

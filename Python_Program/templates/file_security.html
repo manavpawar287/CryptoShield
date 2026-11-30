@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}File Security Suite – CryptoShield{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header Banner -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="cyber-badge badge-info-cyber"><i class="bi bi-file-earmark-lock"></i> File Cryptography</span>
+                <span class="cyber-badge badge-success-cyber">AES-256-GCM AEAD Container</span>
+            </div>
+            <h2 class="text-white fw-bold mb-1">File Security Suite</h2>
+            <p class="text-muted mb-0">Secure file encryption and decryption with tamper-proof metadata preservation and automatic temp-file cleanup.</p>
+        </div>
+        <button onclick="generateAesKey('fileEncKeyInput')" class="btn btn-cyber-primary d-none d-md-inline-flex align-items-center gap-2">
+            <i class="bi bi-magic"></i> Generate AES Key
+        </button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-tabs nav-tabs-cyber mb-4" id="fileTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="enc-file-tab" data-bs-toggle="tab" data-bs-target="#encFileTab" type="button" role="tab">
+                <i class="bi bi-lock-fill me-1"></i> Encrypt File
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="dec-file-tab" data-bs-toggle="tab" data-bs-target="#decFileTab" type="button" role="tab">
+                <i class="bi bi-unlock-fill me-1"></i> Decrypt File
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="container-spec-tab" data-bs-toggle="tab" data-bs-target="#containerSpecTab" type="button" role="tab">
+                <i class="bi bi-file-earmark-code me-1"></i> Container Specification & AAD
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="fileTabsContent">
+        <!-- Tab 1: Encrypt File -->
+        <div class="tab-pane fade show active" id="encFileTab" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="cyber-card p-4">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-shield-lock text-info"></i> Encrypt Document, Image or Data File
+                        </h5>
+
+                        <form action="{{ url_for('handle_file_encrypt') }}" method="POST" enctype="multipart/form-data">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <div class="upload-zone mb-3">
+                                <i class="bi bi-cloud-arrow-up-fill"></i>
+                                <div class="fw-semibold text-white mb-1">Click to select or drag and drop file to encrypt</div>
+                                <div class="file-name-display text-muted fs-7">Supports PDF, DOCX, XLSX, PNG, JPG, ZIP, TXT, etc. (Max 32 MB)</div>
+                                <input type="file" name="file" class="d-none" required>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <label class="form-label text-muted fs-7 fw-semibold mb-0">AES-256 ENCRYPTION KEY (HEX OR BASE64)</label>
+                                    <button type="button" onclick="generateAesKey('fileEncKeyInput')" class="btn btn-link text-info p-0 fs-7 text-decoration-none">
+                                        <i class="bi bi-arrow-repeat"></i> Random Key
+                                    </button>
+                                </div>
+                                <div class="input-group">
+                                    <input type="text" id="fileEncKeyInput" name="key" class="form-control code-field" placeholder="Leave blank to generate automatically...">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('fileEncKeyInput', 'Key copied!')">
+                                        <i class="bi bi-clipboard"></i>
+                                    </button>
+                                </div>
+                                <div class="form-text text-muted fs-7">
+                                    <i class="bi bi-exclamation-triangle text-warning me-1"></i>
+                                    <strong>Important:</strong> Save this key before encrypting! Without it, the file can never be decrypted.
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-cyber-primary w-100 py-2">
+                                <i class="bi bi-lock-fill me-1"></i> Encrypt & Download Encrypted File (.csh.enc)
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="cyber-card p-4 h-100">
+                        <h6 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-info-circle text-info"></i> Encryption Features
+                        </h6>
+                        <ul class="text-muted fs-7 d-flex flex-column gap-3 ps-3 mb-4">
+                            <li><strong>AES-256-GCM AEAD:</strong> Highest industry standard for confidentiality and cryptographic tamper-detection.</li>
+                            <li><strong>Metadata Integrity:</strong> Original filename and size are embedded in a tamper-proof authenticated header.</li>
+                            <li><strong>Temporary Storage Only:</strong> Files are processed in memory / temporary directories and immediately scrubbed upon download.</li>
+                            <li><strong>Format Preservation:</strong> Safe restoration of exact file extension and binary structure upon decryption.</li>
+                        </ul>
+
+                        <div class="p-3 rounded bg-dark border border-secondary border-opacity-25 fs-7">
+                            <div class="text-info fw-bold mb-1"><i class="bi bi-download me-1"></i> Automatic Download</div>
+                            <div class="text-muted">Submitting the form will immediately stream the encrypted <code>.csh.enc</code> file directly to your browser downloads.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Decrypt File -->
+        <div class="tab-pane fade" id="decFileTab" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="cyber-card p-4">
+                        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-unlock text-success"></i> Decrypt .csh.enc File
+                        </h5>
+
+                        <form action="{{ url_for('handle_file_decrypt') }}" method="POST" enctype="multipart/form-data">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <div class="upload-zone mb-3">
+                                <i class="bi bi-file-earmark-lock-fill text-success"></i>
+                                <div class="fw-semibold text-white mb-1">Click to select or drag and drop .csh.enc file</div>
+                                <div class="file-name-display text-muted fs-7">Select an encrypted CryptoShield container file</div>
+                                <input type="file" name="file" class="d-none" required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label text-muted fs-7 fw-semibold">AES-256 ENCRYPTION KEY (HEX OR BASE64)</label>
+                                <input type="text" name="key" class="form-control code-field" placeholder="Paste the exact 64-char Hex key used during encryption..." required>
+                                <div class="form-text text-muted fs-7">If an incorrect key is provided or the file was tampered with, decryption will safely reject the file.</div>
+                            </div>
+
+                            <button type="submit" class="btn btn-cyber-success w-100 py-2">
+                                <i class="bi bi-unlock-fill me-1"></i> Decrypt & Restore Original File
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="cyber-card p-4 h-100">
+                        <h6 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-shield-check text-success"></i> Tamper-Detection in Action
+                        </h6>
+                        <p class="text-muted fs-7" style="line-height: 1.7;">
+                            During decryption, the cryptographic engine verifies the <strong>128-bit GCM authentication tag</strong>:
+                        </p>
+                        <div class="d-flex flex-column gap-2 mb-3 fs-7">
+                            <div class="p-2 rounded bg-dark border border-success border-opacity-25 text-success">
+                                <i class="bi bi-check-circle-fill me-1"></i> Valid Key & Authentic Data &rarr; Original file downloaded with restored extension.
+                            </div>
+                            <div class="p-2 rounded bg-dark border border-danger border-opacity-25 text-danger">
+                                <i class="bi bi-x-circle-fill me-1"></i> Modified Bytes or Wrong Key &rarr; Operation aborted immediately; no corrupt data written.
+                            </div>
+                        </div>
+                        <div class="p-3 rounded bg-dark border border-secondary border-opacity-25 fs-7 text-subtle">
+                            <i class="bi bi-info-circle text-info me-1"></i>
+                            The decrypted file will be restored with its original filename (e.g. <code>financial_report.pdf</code>).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Container Specification -->
+        <div class="tab-pane fade" id="containerSpecTab" role="tabpanel">
+            <div class="cyber-card p-4">
+                <h4 class="text-white fw-bold mb-3">CryptoShield AEAD File Container Format</h4>
+                <p class="text-muted fs-7 mb-4">
+                    The CryptoShield container format is engineered to provide tamper-proof binary encapsulation:
+                </p>
+
+                <div class="table-responsive mb-4">
+                    <table class="table table-cyber">
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th>Length</th>
+                                <th>Encoding</th>
+                                <th>Purpose & Security Role</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge bg-info bg-opacity-25 text-info">MAGIC</span></td>
+                                <td>4 Bytes</td>
+                                <td>ASCII (<code>CSH1</code>)</td>
+                                <td>Identifies file as CryptoShield v1 Container</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-info bg-opacity-25 text-info">HEADER_LEN</span></td>
+                                <td>4 Bytes</td>
+                                <td>UInt32 Big-Endian</td>
+                                <td>Byte size of JSON metadata header</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-warning bg-opacity-25 text-warning">METADATA_JSON</span></td>
+                                <td>Variable</td>
+                                <td>UTF-8 JSON</td>
+                                <td>Stores original filename and size. Passed as <strong>AAD (Associated Authenticated Data)</strong>.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-primary bg-opacity-25 text-info">NONCE</span></td>
+                                <td>12 Bytes</td>
+                                <td>Raw Bytes</td>
+                                <td>Unique 96-bit initialization vector for AES-GCM</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-success bg-opacity-25 text-success">CIPHERTEXT + TAG</span></td>
+                                <td>Remainder</td>
+                                <td>Raw Bytes</td>
+                                <td>AES-256 encrypted file bytes terminated with 16-byte (128-bit) GHASH authentication tag.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="p-3 rounded bg-dark border border-info border-opacity-25 fs-7 text-muted">
+                    <i class="bi bi-shield-check text-info me-1"></i>
+                    <strong>Why AAD matters:</strong> If an attacker alters the filename stored in the header, the GHASH authentication tag verification fails, completely thwarting metadata spoofing attacks!
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

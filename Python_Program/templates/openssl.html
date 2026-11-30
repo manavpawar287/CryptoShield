@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}OpenSSL CLI Guide & Reference – CryptoShield{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header Banner -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="cyber-badge badge-info-cyber"><i class="bi bi-terminal"></i> Command-Line Cryptography</span>
+                <span class="cyber-badge badge-success-cyber">Industry Standard OpenSSL</span>
+            </div>
+            <h2 class="text-white fw-bold mb-1">OpenSSL Integration & CLI Reference</h2>
+            <p class="text-muted mb-0">Understand and compare Python cryptographic operations with OpenSSL CLI commands.</p>
+        </div>
+
+        <div>
+            {% if cli_status.installed %}
+                <span class="cyber-badge badge-success-cyber">
+                    <i class="bi bi-check-circle-fill"></i> OpenSSL Available: {{ cli_status.version }}
+                </span>
+            {% else %}
+                <span class="cyber-badge badge-warning-cyber">
+                    <i class="bi bi-info-circle-fill"></i> OpenSSL CLI Not on PATH (Templates Accessible)
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Security Warning & Design Note -->
+    <div class="alert alert-info bg-opacity-25 border-info mb-4">
+        <i class="bi bi-shield-lock-fill me-1"></i>
+        <strong>Security Architecture Note:</strong> For strict academic security, CryptoShield demonstrates OpenSSL via safely constructed, pre-defined command patterns. It never executes arbitrary, unsanitized user commands in the shell.
+    </div>
+
+    <!-- Curated Commands Grid -->
+    <div class="row g-4">
+        {% for cmd in commands %}
+        <div class="col-lg-6">
+            <div class="cyber-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="cyber-badge badge-info-cyber">{{ cmd.category }}</span>
+                    <button class="btn btn-sm btn-cyber-secondary py-0 px-2 fs-7" onclick="copyToClipboard('cmd_{{ loop.index }}', 'Command copied!')">
+                        <i class="bi bi-clipboard me-1"></i> Copy Command
+                    </button>
+                </div>
+
+                <h5 class="text-white fw-bold mb-2">{{ cmd.title }}</h5>
+                <p class="text-muted fs-7 mb-3">{{ cmd.explanation }}</p>
+
+                <!-- Command Box -->
+                <div class="mb-3">
+                    <span class="text-muted fs-7 fw-bold d-block mb-1">OPENSSL CLI COMMAND</span>
+                    <div id="cmd_{{ loop.index }}" class="output-box py-2 text-info" style="font-size: 0.82rem;">
+                        {{ cmd.command }}
+                    </div>
+                </div>
+
+                <!-- Python Equivalent Box -->
+                <div class="mt-auto pt-2 border-top border-secondary border-opacity-25">
+                    <span class="text-muted fs-7 fw-bold d-block mb-1">PYTHON CRYPTOGRAPHY EQUIVALENT</span>
+                    <div class="output-box py-2 text-warning" style="font-size: 0.78rem; max-height: 80px;">
+                        {{ cmd.python_equivalent }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
